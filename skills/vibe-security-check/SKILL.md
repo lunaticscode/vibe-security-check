@@ -1,6 +1,6 @@
 ---
 name: vibe-security-check
-description: 바이브코딩으로 만든 앱의 흔한 보안 실수(코드와 git 기록에 들어간 API 키, 깃에 올라간 .env, 누구나 읽는 Supabase·Firebase DB, 로그인 확인이 빠진 API, SQL 삽입 등)를 opengrep과 직접 확인으로 찾아 쉬운 말로 설명하고, 허락받은 것만 고친다. "보안 검사해줘", "배포해도 안전해?", "API 키 노출됐는지 봐줘", "해킹당할 데 있어?", "보안 점검", "security check" 같은 요청에 사용. 남의 사이트를 공격하거나 침투 시험하는 용도가 아니다.
+description: 바이브코딩으로 만든 앱의 흔한 보안 실수(코드와 git 기록에 들어간 API 키, 깃에 올라간 .env, 누구나 읽는 Supabase·Firebase DB, 로그인 확인이 빠진 API, SQL 삽입 등)를 opengrep과 직접 확인으로 찾아 쉬운 말로 설명하고, 허락받은 것만 고친다. "보안 검사해줘", "배포해도 안전해?", "API 키 노출됐는지 봐줘", ".env가 깃에 올라갔는지 확인해줘", "해킹당할 데 있어?", "보안 점검", "security check" 같은 요청에 사용. 남의 사이트를 공격하거나 침투 시험하는 용도가 아니다.
 ---
 
 # vibe-security-check
