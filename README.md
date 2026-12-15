@@ -30,9 +30,10 @@ Claude Code에서 실행합니다. Node.js 18.17 이상과 git이 필요합니�
 
 | 환경 | 상태 |
 |---|---|
-| macOS (Apple Silicon) | 시험함 |
+| macOS (Apple Silicon, Intel) | 시험함 |
 | Linux (x64, arm64, Alpine 포함) | 시험함 |
-| macOS (Intel), Windows | 지원하지만 아직 시험하지 못함 |
+| Windows (x64) | 시험함 |
+| Windows (ARM) | x64용으로 설치되며 아직 시험하지 못함 |
 
 ## 알아 둘 점
 
