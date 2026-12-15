@@ -1,7 +1,7 @@
 # vibe-security-check
 
 바이브코딩으로 만든 앱을 배포하기 전에 **흔한 보안 실수**를 찾아 주는 Claude Code 스킬입니다.
-결과를 쉬운 말로 설명하고, **허락한 것만** 고칩니다.
+결과를 쉬운 말로 설명하고 HTML 보고서로 보여 주며, **허락한 것만** 고칩니다.
 
 ## 찾는 것
 
@@ -27,6 +27,17 @@ Claude Code에서 실행합니다. Node.js 18.17 이상과 git이 필요합니�
 > 배포하기 전에 보안 검사해줘
 
 처음 한 번은 opengrep(운영체제에 따라 44~176MB)과 검사 규칙을 내려받습니다. 버전과 해시를 고정해 두어 파일이 바뀌면 설치를 멈춥니다. 모두 `~/.vibe-security-check`에만 들어가고, 이 폴더를 지우면 제거됩니다.
+
+검사가 끝나면 보고서가 브라우저에 열립니다. 항목마다 그냥 두면 생길 수 있는 일의 예시와, Claude에게 그대로 붙여 넣을 수 있는 조치 문구가 있습니다. 취약점 위치가 적혀 있어 실수로 커밋되지 않도록 프로젝트가 아니라 `~/.vibe-security-check/reports`에 저장합니다.
+
+## 업데이트
+
+```
+claude plugin marketplace update vibe-security-check
+claude plugin update vibe-security-check@vibe-security-check
+```
+
+opengrep 버전은 스킬이 정합니다. 스킬을 업데이트한 뒤 새 버전이 필요하면 다음 검사 때 내려받고 옛 버전은 지웁니다.
 
 | 환경 | 상태 |
 |---|---|

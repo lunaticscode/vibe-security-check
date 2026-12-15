@@ -3,9 +3,9 @@
 //   node install.mjs --check   설치 여부만 확인 (내려받지 않음)
 //   node install.mjs           설치
 import { createHash } from 'node:crypto';
-import { createReadStream, createWriteStream, existsSync, mkdirSync, rmSync, renameSync, chmodSync, readdirSync, realpathSync } from 'node:fs';
+import { createReadStream, createWriteStream, existsSync, mkdirSync, rmSync, renameSync, chmodSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
@@ -23,7 +23,7 @@ const ASSETS = {
 const RULES_REPO = 'https://github.com/opengrep/opengrep-rules.git';
 const RULES_COMMIT = 'f1d2b562b414783763fd02a6ed2736eaed622efa';
 
-const HOME = join(homedir(), '.vibe-security-check');
+export const HOME = join(homedir(), '.vibe-security-check');
 const BIN_DIR = join(HOME, 'opengrep', VERSION);
 export const RULES_DIR = join(HOME, 'rules', RULES_COMMIT.slice(0, 12));
 
@@ -92,6 +92,25 @@ function installRules() {
   }
 }
 
+// 지금 쓰는 버전만 남기고 지운다. 다른 창에서 설치 중일 수 있는 .part 폴더는 하루가 지난 것만 지운다.
+export function cleanOld() {
+  for (const keep of [BIN_DIR, RULES_DIR]) {
+    const parent = dirname(keep);
+    if (!existsSync(keep)) continue;
+    for (const name of readdirSync(parent)) {
+      const path = join(parent, name);
+      if (path === keep) continue;
+      try {
+        if (name.includes('.part-') && Date.now() - statSync(path).mtimeMs < 86_400_000) continue;
+        rmSync(path, { recursive: true, force: true });
+        console.log(`옛 버전 삭제: ${path}`);
+      } catch (e) { // 윈도우에서는 실행 중인 파일을 지울 수 없다. 다음 설치 때 다시 시도한다
+        console.log(`옛 버전을 지우지 못함: ${path} (${e.code ?? e.message})`);
+      }
+    }
+  }
+}
+
 async function main() {
   if (process.argv.includes('--check')) {
     const ok = Boolean(opengrepBin() && rulesReady());
@@ -103,6 +122,7 @@ async function main() {
   if (!rulesReady()) installRules();
   const r = spawnSync(opengrepBin(), ['--version'], { encoding: 'utf8' });
   if (r.status !== 0) throw new Error(`opengrep 실행 실패: ${r.stderr || r.error?.message}`);
+  cleanOld(); // 새 버전이 실제로 실행된 뒤에만 지운다
   console.log(`준비 완료: opengrep ${r.stdout.trim()}\n위치: ${HOME}`);
 }
 

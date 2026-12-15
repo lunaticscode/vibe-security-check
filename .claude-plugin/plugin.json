@@ -1,7 +1,7 @@
 {
   "name": "vibe-security-check",
   "description": "바이브코딩으로 만든 앱을 배포하기 전에 흔한 보안 실수를 찾아 쉬운 말로 알려 주는 스킬",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": {
     "name": "lunaticscode",
     "url": "https://github.com/lunaticscode"

@@ -1,13 +1,14 @@
 // 취약점을 심은 가짜 앱을 임시 폴더에 만들고 scan.mjs가 찾는지 확인한다. 가짜 키는 실행할 때마다 새로 만든다.
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const SCAN = fileURLToPath(new URL('../skills/vibe-security-check/scripts/scan.mjs', import.meta.url));
+const SCRIPTS = new URL('../skills/vibe-security-check/scripts/', import.meta.url);
+const SCAN = fileURLToPath(new URL('scan.mjs', SCRIPTS));
 const root = mkdtempSync(join(tmpdir(), 'vsc-test-'));
 const rand = (n) => randomBytes(n).toString('hex').slice(0, n);
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
@@ -47,6 +48,42 @@ try {
   assert.deepEqual(out.leads.tablesWithoutRls, [{ table: 'posts', at: 'supabase/migrations/1.sql' }]);
   assert.equal(out.leads.openFirebaseRules.length, 1);
   assert(out.leads.routesWithoutAuthWord.includes('app/api/delete/route.ts (쓰기)'));
+
+  // 보고서: 가짜 홈 폴더에 만들고 HTML 삽입과 키 노출을 막는지 본다
+  const home = join(root, 'home');
+  const withHome = { encoding: 'utf8', env: { ...process.env, HOME: home, USERPROFILE: home } };
+  const report = (data) => spawnSync(process.execPath, [fileURLToPath(new URL('report.mjs', SCRIPTS)), '--no-open'], { ...withHome, input: JSON.stringify(data) });
+  const finding = { level: 'now', title: '<img src=x onerror=alert(1)>', where: ['a.ts:1'], impact: `키 ${keys.openai}`, fix: '`$&` 지우기', example: '<b>예시</b>', prompt: `</pre><script>1</script> ${keys.github}` };
+  const good = report({ project: '../내 앱', headline: '{{ok}} 결론', findings: [finding, { ...finding, level: 'before' }, { ...finding, level: 'later', fixed: true }] });
+  assert.equal(good.status, 0, good.stderr);
+  const reports = join(home, '.vibe-security-check', 'reports');
+  const [name, ...rest] = readdirSync(reports);
+  assert(name.startsWith('내-앱-'.normalize()) && rest.length === 0, name);
+  const html = readFileSync(join(reports, name), 'utf8');
+  assert(!html.includes('<img') && html.includes('&lt;img src=x') && html.includes('<code>$&amp;</code>') && html.includes('{{ok}} 결론'));
+  assert(!html.includes(keys.openai) && !html.includes(keys.github), '보고서에 키 원문이 들어감');
+  assert(!html.includes('<b>예시') && html.match(/<script/g).length === 1, '보고서에 스크립트가 끼어듦');
+  const nonces = new Set([...html.matchAll(/nonce[-=]"?([A-Za-z0-9+/=]{24})/g)].map((m) => m[1]));
+  assert.equal(nonces.size, 1);
+  assert(html.includes('id="p1"') && html.includes('id="all"') && !html.includes('id="p3"'), '고친 항목에는 조치 문구가 없어야 함');
+  assert(html.includes('<div class="count now"><strong>1</strong>') && html.includes('<div class="count later zero"><strong>0</strong>'));
+  for (const bad of [{ ...finding, level: '높음' }, { ...finding, fix: '' }, { ...finding, prompt: undefined }]) assert.equal(report({ project: 'a', headline: 'b', findings: [bad] }).status, 2);
+
+  // 옛 버전 삭제: 지금 버전과 설치 중인 폴더, 보고서는 남는다
+  const base = join(home, '.vibe-security-check');
+  const CLEAN = `import { cleanOld, RULES_DIR } from ${JSON.stringify(new URL('install.mjs', SCRIPTS).href)};
+import { mkdirSync } from 'node:fs';
+if (process.env.READY) mkdirSync(RULES_DIR, { recursive: true });
+cleanOld();`;
+  const clean = (READY) => execFileSync(process.execPath, ['--input-type=module', '-e', CLEAN], { ...withHome, env: { ...withHome.env, READY } });
+  for (const d of ['old', 'old2.part-1', 'new.part-2']) mkdirSync(join(base, 'rules', d, 'sub'), { recursive: true });
+  utimesSync(join(base, 'rules', 'old2.part-1'), new Date(0), new Date(0));
+  clean('');
+  assert(existsSync(join(base, 'rules', 'old')), '새 버전이 없는데 옛 버전을 지움');
+  clean('1');
+  const left = readdirSync(join(base, 'rules')).sort();
+  assert(left.length === 2 && left.includes('new.part-2') && !left.includes('old'), left.join());
+  assert.equal(readdirSync(reports).length, 1);
   console.log(`통과: ${process.platform}-${process.arch}`);
 } finally {
   rmSync(root, { recursive: true, force: true });

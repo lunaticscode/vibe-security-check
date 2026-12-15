@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-{{nonce}}'">
+<meta name="robots" content="noindex">
+<title>{{project}} 보안 점검 결과</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f4f5f2; --paper: #fff; --ink: #1c211d; --soft: #5b645d; --line: #dde1da; --code: #eef0eb;
+  --now: #b3261e; --before: #9a5200; --later: #6a5d00; --good: #1f6b45;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141715; --paper: #1d211e; --ink: #e9ece8; --soft: #a3ada5; --line: #343a35; --code: #2a2f2b;
+    --now: #ff8f85; --before: #f5b063; --later: #dccb5c; --good: #7fd3a6;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", Pretendard, "Malgun Gothic", "Noto Sans KR", sans-serif; word-break: keep-all; overflow-wrap: anywhere; }
+main { max-width: 760px; margin: 0 auto; padding: 48px 20px 64px; }
+h1, h2, h3, h4, p, ul, pre { margin: 0; }
+.meta { color: var(--soft); font-size: 14px; }
+h1 { font-size: clamp(24px, 5vw, 34px); line-height: 1.35; letter-spacing: -.02em; margin: 8px 0 28px; text-wrap: balance; }
+.counts { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--paper); border: 1px solid var(--line); border-radius: 12px; }
+.count { padding: 16px 20px; border-left: 1px solid var(--line); }
+.count:first-child { border-left: 0; }
+.count strong { display: block; font-size: 40px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.count span { font-size: 14px; color: var(--soft); }
+.now { --tone: var(--now); } .before { --tone: var(--before); } .later { --tone: var(--later); }
+.count strong, h2.now, h2.before, h2.later { color: var(--tone); }
+.count.zero strong { color: var(--soft); font-weight: 400; }
+.assumption { margin-top: 16px; color: var(--soft); font-size: 15px; }
+section { margin-top: 44px; }
+h2 { font-size: 20px; }
+.why { color: var(--soft); font-size: 15px; margin-bottom: 14px; }
+.finding { display: grid; grid-template-columns: 32px 1fr; gap: 14px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-top: 12px; break-inside: avoid; }
+.no { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--tone); color: var(--tone); display: grid; place-items: center; font-weight: 700; font-size: 15px; }
+.body { min-width: 0; }
+h3 { font-size: 18px; line-height: 1.45; padding-top: 2px; }
+.where { list-style: none; padding: 0; margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+.where li, code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; background: var(--code); border-radius: 5px; padding: 2px 7px; word-break: break-all; }
+h4 { font-size: 13px; font-weight: 700; color: var(--soft); }
+.body > h4 { margin-top: 16px; }
+.impact { margin-top: 12px; }
+.example { margin-top: 14px; padding: 12px 16px; border-radius: 8px; background: color-mix(in srgb, var(--tone) 9%, transparent); }
+.example h4 { color: var(--tone); }
+.prompt { display: grid; margin-top: 8px; background: var(--code); border-radius: 8px; }
+.prompt pre { font: inherit; font-size: 15px; white-space: pre-wrap; padding: 14px 16px 10px; min-width: 0; }
+.prompt button { justify-self: end; margin: 0 10px 10px; font: inherit; font-size: 14px; font-weight: 700; color: var(--bg); background: var(--ink); border: 0; border-radius: 7px; padding: 6px 14px; cursor: pointer; }
+.prompt button:hover { opacity: .85; }
+.prompt button:focus-visible { outline: 3px solid var(--good); outline-offset: 2px; }
+.all .prompt pre { max-height: 240px; overflow: auto; margin-bottom: 10px; }
+.fixed { opacity: .72; }
+.fixed h3 { font-weight: 500; }
+.badge { font-size: 13px; font-weight: 700; color: var(--good); border: 1px solid; border-radius: 5px; padding: 1px 7px; white-space: nowrap; }
+.ok ul, .unchecked ul { padding-left: 20px; margin-top: 10px; }
+.ok li::marker { content: "✓ "; color: var(--good); }
+.unchecked li::marker { content: "? "; color: var(--before); font-weight: 700; }
+.ok li, .unchecked li { padding-left: 6px; margin-top: 6px; }
+footer { margin-top: 52px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--soft); font-size: 14px; }
+@media (max-width: 520px) { main { padding-top: 28px; } .count { padding: 14px 12px; } .count strong { font-size: 32px; } .finding { grid-template-columns: 1fr; gap: 10px; padding: 16px; } }
+@media print { body { background: #fff; } main { padding: 0; max-width: none; } .prompt button { display: none; } .all .prompt pre { max-height: none; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="meta">{{project}} 보안 점검 · {{date}}{{scope}}</p>
+<h1>{{headline}}</h1>
+<div class="counts">{{counts}}</div>
+{{assumption}}
+</header>
+{{findings}}
+{{all}}
+{{ok}}
+{{unchecked}}
+<footer>흔한 실수를 찾는 점검이에요. 여기에 없다고 안전하다는 뜻은 아닙니다. 취약점 위치가 적혀 있으니 고치기 전에는 공유하지 마세요.</footer>
+</main>
+<script nonce="{{nonce}}">
+document.addEventListener('click', async (e) => {
+  const button = e.target.closest('[data-copy]');
+  if (!button) return;
+  const pre = document.getElementById(button.dataset.copy);
+  const label = button.dataset.label ??= button.textContent;
+  let ok = false;
+  try { await navigator.clipboard.writeText(pre.textContent); ok = true; } catch {
+    getSelection().selectAllChildren(pre);
+    ok = document.execCommand('copy');
+  }
+  button.textContent = ok ? '복사했어요' : '글을 직접 선택해 복사하세요';
+  setTimeout(() => { button.textContent = label; }, 2000);
+});
+</script>
+</body>
+</html>
