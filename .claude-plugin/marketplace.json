@@ -11,7 +11,7 @@
       "name": "vibe-security-check",
       "source": "./",
       "description": "바이브코딩으로 만든 앱을 배포하기 전에 흔한 보안 실수를 찾아 쉬운 말로 알려 주는 스킬",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "category": "security"
     }
   ]

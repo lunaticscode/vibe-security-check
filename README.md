@@ -13,12 +13,30 @@
 
 ## 설치
 
-Claude Code에서 실행합니다. Node.js 18.17 이상과 git이 필요합니다.
+Claude Code에서 한 줄씩 입력합니다. Node.js 18.17 이상과 git이 필요합니다.
+
+```
+/plugin install vibe-security-check --marketplace lunaticscode/vibe-security-check
+```
+```
+/vsc 설치
+```
+
+첫 줄은 플러그인을 설치합니다. 저장소를 추가할지 물으면 `y`, 설치 범위를 물으면 맨 위의 **Install for you**를 고르세요. 둘째 줄은 검사 도구(opengrep)를 설치합니다. 둘째 줄을 건너뛰어도 첫 검사 때 물어보고 설치합니다.
+
+<details>
+<summary>첫 줄이 안 될 때 (Claude Code 2.1.275 미만)</summary>
 
 ```
 /plugin marketplace add lunaticscode/vibe-security-check
+```
+```
 /plugin install vibe-security-check@vibe-security-check
 ```
+```
+/reload-plugins
+```
+</details>
 
 ## 사용
 
@@ -32,7 +50,7 @@ Claude Code에서 실행합니다. Node.js 18.17 이상과 git이 필요합니�
 
 같은 이름의 명령이 이미 있으면 `/vibe-security-check:vsc`로 실행하세요.
 
-처음 한 번은 opengrep(운영체제에 따라 44~176MB)과 검사 규칙을 내려받습니다. 버전과 해시를 고정해 두어 파일이 바뀌면 설치를 멈춥니다. 모두 `~/.vibe-security-check`에만 들어가고, 이 폴더를 지우면 제거됩니다.
+검사 도구는 opengrep(운영체제에 따라 44~176MB)과 검사 규칙입니다. 버전과 해시를 고정해 두어 파일이 바뀌면 설치를 멈춥니다. 모두 `~/.vibe-security-check`에만 들어가고, 이 폴더를 지우면 제거됩니다. 아직 설치하지 않았다면 Claude Code를 새로 켤 때 설치 방법을 한 줄로 알려 줍니다(최대 3번).
 
 검사가 끝나면 보고서가 브라우저에 열립니다. 항목마다 그냥 두면 생길 수 있는 일의 예시와, Claude에게 그대로 붙여 넣을 수 있는 조치 문구가 있습니다. 취약점 위치가 적혀 있어 실수로 커밋되지 않도록 프로젝트가 아니라 `~/.vibe-security-check/reports`에 저장합니다.
 

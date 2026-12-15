@@ -11,7 +11,7 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { pathToFileURL } from 'node:url';
 
-const VERSION = 'v2.1.0';
+export const VERSION = 'v2.1.0';
 // GitHub 릴리스가 공개한 SHA-256. 버전을 올릴 때 함께 바꾼다.
 const ASSETS = {
   'darwin-arm64': ['opengrep_osx_arm64', '0beb60121c3f1702c0aee34c0a7ca02599902f16676f54e4a95f317838f19bdd', 176],

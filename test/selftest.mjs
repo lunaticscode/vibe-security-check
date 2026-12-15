@@ -85,6 +85,14 @@ cleanOld();`;
   const left = readdirSync(join(base, 'rules')).sort();
   assert(left.length === 2 && left.includes('new.part-2') && !left.includes('old'), left.join());
   assert.equal(readdirSync(reports).length, 1);
+
+  // 설치 안내: 도구가 없을 때 3번까지만, 설치돼 있으면 보여 주지 않는다
+  const fresh = join(root, 'fresh');
+  mkdirSync(fresh);
+  const hint = (h) => execFileSync(process.execPath, [fileURLToPath(new URL('hint.mjs', SCRIPTS))], { encoding: 'utf8', env: { ...process.env, HOME: h, USERPROFILE: h } });
+  for (let i = 0; i < 3; i++) assert(JSON.parse(hint(fresh)).systemMessage.includes('/vsc 설치'));
+  assert.equal(hint(fresh), '', '4번째에도 안내함');
+  assert.equal(hint(process.env.HOME ?? process.env.USERPROFILE), '', '설치돼 있는데 안내함');
   console.log(`통과: ${process.platform}-${process.arch}`);
 } finally {
   rmSync(root, { recursive: true, force: true });

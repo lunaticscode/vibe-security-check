@@ -1,0 +1,18 @@
+{
+  "description": "검사 도구가 아직 없으면 새 세션을 시작할 때 설치 방법을 한 줄로 알린다",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/skills/vibe-security-check/scripts/hint.mjs"],
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}
