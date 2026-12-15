@@ -1,0 +1,18 @@
+{
+  "name": "vibe-security-check",
+  "owner": {
+    "name": "lunaticscode"
+  },
+  "metadata": {
+    "description": "바이브코딩 앱 배포 전 보안 점검"
+  },
+  "plugins": [
+    {
+      "name": "vibe-security-check",
+      "source": "./",
+      "description": "바이브코딩으로 만든 앱을 배포하기 전에 흔한 보안 실수를 찾아 쉬운 말로 알려 주는 스킬",
+      "version": "0.1.0",
+      "category": "security"
+    }
+  ]
+}

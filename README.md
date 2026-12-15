@@ -1,0 +1,45 @@
+# vibe-security-check
+
+바이브코딩으로 만든 앱을 배포하기 전에 **흔한 보안 실수**를 찾아 주는 Claude Code 스킬입니다.
+결과를 쉬운 말로 설명하고, **허락한 것만** 고칩니다.
+
+## 찾는 것
+
+- 코드와 git 기록(지운 커밋 포함)에 들어간 API 키, 깃에 올라간 `.env`
+- `NEXT_PUBLIC_`, `VITE_` 같은 공개 변수에 넣은 비밀 키
+- 누구나 읽을 수 있는 Supabase 테이블, Firebase 규칙
+- 로그인이나 주인 확인이 빠진 API
+- SQL 삽입, 명령 삽입, XSS 등 ([opengrep](https://github.com/opengrep/opengrep) 규칙)
+
+## 설치
+
+Claude Code에서 실행합니다. Node.js 18.17 이상과 git이 필요합니다.
+
+```
+/plugin marketplace add lunaticscode/vibe-security-check
+/plugin install vibe-security-check@vibe-security-check
+```
+
+## 사용
+
+프로젝트 폴더에서 이렇게 말하면 됩니다.
+
+> 배포하기 전에 보안 검사해줘
+
+처음 한 번은 opengrep(운영체제에 따라 44~176MB)과 검사 규칙을 내려받습니다. 버전과 해시를 고정해 두어 파일이 바뀌면 설치를 멈춥니다. 모두 `~/.vibe-security-check`에만 들어가고, 이 폴더를 지우면 제거됩니다.
+
+| 환경 | 상태 |
+|---|---|
+| macOS (Apple Silicon) | 시험함 |
+| Linux (x64, arm64, Alpine 포함) | 시험함 |
+| macOS (Intel), Windows | 지원하지만 아직 시험하지 못함 |
+
+## 알아 둘 점
+
+- **통과해도 안전하다는 뜻은 아닙니다.** 흔한 실수를 걸러 줄 뿐, 전문가 점검을 대신하지 않습니다.
+- 스크립트는 검사 결과를 바깥으로 보내지 않고 비밀값을 가려서 출력합니다. 다만 Claude가 확인하려고 여는 코드는 평소처럼 Claude로 전송됩니다.
+- 내 프로젝트나 허락받은 프로젝트에만 쓰세요.
+
+## 라이선스
+
+이 저장소는 MIT입니다. opengrep(LGPL-2.1)과 [opengrep-rules](https://github.com/opengrep/opengrep-rules)(LGPL-2.1 + Commons Clause, 판매 금지)는 저장소에 넣지 않고 설치할 때 원본에서 내려받습니다.
