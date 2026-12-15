@@ -66,7 +66,8 @@ try {
   const nonces = new Set([...html.matchAll(/nonce[-=]"?([A-Za-z0-9+/=]{24})/g)].map((m) => m[1]));
   assert.equal(nonces.size, 1);
   assert(html.includes('id="p1"') && html.includes('id="all"') && !html.includes('id="p3"'), '고친 항목에는 조치 문구가 없어야 함');
-  assert(html.includes('<div class="count now"><strong>1</strong>') && html.includes('<div class="count later zero"><strong>0</strong>'));
+  assert(/<a class="tab now" href="#now">.*<strong>1<span[^>]*>⚠️/.test(html) && /<a class="tab later clear" href="#later">.*<strong><span[^>]*>✅/.test(html), '고칠 것이 없는 시점의 표시');
+  for (const k of ['now', 'before', 'later']) assert(html.includes(`id="${k}"`), `탭이 갈 곳: ${k}`);
   for (const bad of [{ ...finding, level: '높음' }, { ...finding, fix: '' }, { ...finding, prompt: undefined }]) assert.equal(report({ project: 'a', headline: 'b', findings: [bad] }).status, 2);
 
   // 옛 버전 삭제: 지금 버전과 설치 중인 폴더, 보고서는 남는다

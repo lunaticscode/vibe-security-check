@@ -41,7 +41,7 @@ const open = findings.filter((f) => !f.fixed);
 
 // 자바스크립트가 막혀 있어도 글자를 직접 골라 복사할 수 있다
 const copyBox = (id, body, label) => `<div class="prompt"><pre id="${id}">${esc(body)}</pre><button type="button" data-copy="${id}">${label}</button></div>`;
-const card = (f) => `<article class="finding ${f.level}${f.fixed ? ' fixed' : ''}">
+const card = (f) => `<article class="finding${f.fixed ? ' fixed' : ''}">
 <div class="no">${f.no}</div>
 <div class="body">
 <h3>${rich(f.title)}${f.fixed ? ' <span class="badge">고침</span>' : ''}</h3>
@@ -58,6 +58,7 @@ const [urgent, urgentLabel] = must.length ? [must, '배포 전에 고칠'] : [op
 const allPrompt = `아래 보안 문제 ${urgent.length}건을 적힌 순서대로 하나씩 고쳐줘. 하나를 끝낼 때마다 무엇을 바꿨고 어떻게 확인했는지 알려주고, 적히지 않은 것은 바꾸지 마.
 
 ${urgent.map((f, i) => `${i + 1}. ${f.title}\n${f.prompt}`).join('\n\n')}`;
+const left = (k) => open.filter((f) => f.level === k).length;
 const now = new Date();
 const pad = (n) => String(n).padStart(2, '0');
 const day = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
@@ -67,14 +68,16 @@ const slots = {
   date: `${day} ${pad(now.getHours())}:${pad(now.getMinutes())}`,
   scope: data.scope ? ` · ${esc(text(data.scope, 'scope'))}` : '',
   headline: rich(text(data.headline, 'headline')),
-  counts: Object.entries(LEVELS).map(([k, [label]]) => {
-    const n = open.filter((f) => f.level === k).length;
-    return `<div class="count ${k}${n ? '' : ' zero'}"><strong>${n}</strong><span>${label}</span></div>`;
+  tabs: Object.entries(LEVELS).map(([k, [label]]) => {
+    const n = left(k);
+    return `<a class="tab ${k}${n ? '' : ' clear'}" href="#${k}"><span class="label">${label}<em>${n ? '고칠 것 있음' : '고칠 것 없음'}</em></span><strong>${n || ''}<span class="icon" aria-hidden="true">${n ? '⚠️' : '✅'}</span></strong></a>`;
   }).join(''),
   assumption: data.assumption ? `<p class="assumption">${rich(text(data.assumption, 'assumption'))}</p>` : '',
   findings: Object.entries(LEVELS).map(([k, [label, why]]) => {
     const items = findings.filter((f) => f.level === k);
-    return items.length ? `<section><h2 class="${k}">${label}</h2><p class="why">${why}</p>${items.map(card).join('')}</section>` : '';
+    const nav = items.length > 1 ? `<div class="nav" hidden><button type="button" data-step="-1" aria-label="이전 항목">←</button><span aria-live="polite">1 / ${items.length}</span><button type="button" data-step="1" aria-label="다음 항목">→</button></div>` : '';
+    return `<section class="level ${k}" id="${k}"><div class="head"><div><h2>${label}</h2><p class="why">${items.length ? why : '이번 검사에서는 찾지 못했어요 ✅'}</p></div>${nav}</div>
+${items.length ? `<div class="track${items.length > 1 ? '' : ' single'}" tabindex="0" role="region" aria-label="${label} 항목. 옆으로 넘겨 보세요">${items.map(card).join('')}</div>` : ''}</section>`;
   }).join(''),
   nonce,
   all: urgent.length > 1 ? `<section class="all"><h2>${urgentLabel} ${urgent.length}건을 한 번에 고치려면</h2><p>아래 글을 복사해 Claude Code에 붙여 넣으세요. 하나씩만 고치려면 항목마다 있는 글을 쓰면 돼요.</p>${copyBox('all', allPrompt, '모두 복사')}</section>` : '',
